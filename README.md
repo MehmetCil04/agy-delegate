@@ -122,6 +122,7 @@ The working directory must be a git repo with at least one commit and, in write 
 | `report.schema.json`, `review.schema.json` | the worker's final JSON report |
 | `templates/CLAUDE.md` | project `CLAUDE.md` template for this workflow (in Turkish) |
 | `tests/` | pytest suite with a fake agy; runs in CI on every push and PR |
+| `tools/check-known-behavior.py` | re-checks the headless "Known behavior" notes against the installed agy |
 
 ## Tests
 
@@ -143,15 +144,17 @@ systems only the permission-policy unit tests run.
 
 - `claude-*` models offered inside agy are refused, because the point is to spend Gemini quota instead
   of Claude's.
-- The behavior notes in `SKILL.md` ("Known behavior") were verified against agy 1.5.18 on Linux. agy
-  changes quickly, so re-check them after upgrading.
+- The behavior notes in `SKILL.md` ("Known behavior") were verified on Linux (agy 1.5.13 to 1.5.18).
+  The headless permission notes were re-checked on agy 1.5.16 (Windows) on 2026-12-05. agy changes
+  quickly, so after upgrading run `python3 tools/check-known-behavior.py` (8 short model calls on a
+  cheap model; exit 1 means a note no longer holds).
 
 ## Status and roadmap
 
 This project is still being developed. Planned work is tracked in [issues](https://github.com/MehmetCil04/agy-delegate/issues):
 
 - [#2](https://github.com/MehmetCil04/agy-delegate/issues/2) Tests for the wrappers (exit codes, denied actions, report parsing) (done)
-- [#1](https://github.com/MehmetCil04/agy-delegate/issues/1) Re-verify the "Known behavior" notes against the current agy version
+- [#1](https://github.com/MehmetCil04/agy-delegate/issues/1) Re-verify the "Known behavior" notes against the current agy version (headless notes re-checked on 1.5.16 with a script; latest release and Linux-only notes still open)
 
 ## License
 
