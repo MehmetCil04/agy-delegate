@@ -129,6 +129,13 @@ The working directory must be a git repo with at least one commit and, in write 
 - The behavior notes in `SKILL.md` ("Known behavior") were verified against agy 1.5.18 on Linux. agy
   changes quickly, so re-check them after upgrading.
 
+## Status and roadmap
+
+This project is still being developed. Planned work is tracked in [issues](https://github.com/MehmetCil04/agy-delegate/issues):
+
+- [#2](https://github.com/MehmetCil04/agy-delegate/issues/2) Tests for the wrappers (exit codes, denied actions, report parsing)
+- [#1](https://github.com/MehmetCil04/agy-delegate/issues/1) Re-verify the "Known behavior" notes against the current agy version
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
