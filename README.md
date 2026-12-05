@@ -121,6 +121,23 @@ The working directory must be a git repo with at least one commit and, in write 
 | `agy-watch.sh`, `agy-stream.py` | follow a run's live log |
 | `report.schema.json`, `review.schema.json` | the worker's final JSON report |
 | `templates/CLAUDE.md` | project `CLAUDE.md` template for this workflow (in Turkish) |
+| `tests/` | pytest suite with a fake agy; runs in CI on every push and PR |
+
+## Tests
+
+```bash
+pip install pytest
+python3 -m pytest -q
+```
+
+The tests need no agy. They put a fake `agy` (`tests/fake_agy.py`) first on `PATH`. It plays back a
+scenario, either as headless `agy -p` stream-json (for `agy-task.sh`) or as an ACP agent over stdio (for
+`agy-acp.py`). The tests cover each exit code (0, 1, 10, 11, 12, 13): denied commands and sandbox-bypass
+requests, an empty or broken report, a report wrapped in prose, writes outside the working directory or
+into `.git`, a changed workspace in read-only mode, and a verification re-run that fails although the
+worker claims it passed. A fake `bwrap` runs that re-run without a sandbox, so the sandbox itself is not
+tested. `agy-herdr.py` needs herdr and is not covered. The end-to-end tests run on Linux (CI); on other
+systems only the permission-policy unit tests run.
 
 ## Notes
 
@@ -133,7 +150,7 @@ The working directory must be a git repo with at least one commit and, in write 
 
 This project is still being developed. Planned work is tracked in [issues](https://github.com/MehmetCil04/agy-delegate/issues):
 
-- [#2](https://github.com/MehmetCil04/agy-delegate/issues/2) Tests for the wrappers (exit codes, denied actions, report parsing)
+- [#2](https://github.com/MehmetCil04/agy-delegate/issues/2) Tests for the wrappers (exit codes, denied actions, report parsing) (done)
 - [#1](https://github.com/MehmetCil04/agy-delegate/issues/1) Re-verify the "Known behavior" notes against the current agy version
 
 ## License
