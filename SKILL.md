@@ -207,14 +207,17 @@ When the user asks what delegation has cost, run `~/.claude/skills/agy-delegate/
 - It also shows how many tokens went to runs that weren't ok. A high share of those means the briefs or permissions need work.
 - Only token counts are logged, no money figures.
 
-## Known behavior (verified 2026-11-20, agy 1.5.13)
+## Known behavior
 
-- In headless mode, agy's default Auto mode approves file writes without any allow rule. Read-only mode therefore relies on plan mode, explicit deny rules (which were verified to block writes) and the fingerprint, not on the allow list.
+Headless notes first verified 2026-11-20 on agy 1.5.13 (Linux) and re-checked 2026-12-05 on agy 1.5.16 (Windows) with `tools/check-known-behavior.py`. Run that script after every agy update; it covers the headless permission notes below (each probe is one short model call). The symlink, rtk, sandbox, herdr and ACP notes are not covered by it and were not re-checked.
+
+- In headless mode, agy's default Auto mode approves file writes without any allow rule, and so does accept-edits inside the workspace. Read-only mode therefore relies on plan mode, explicit deny rules (which block writes in Auto and plan mode) and the fingerprint, not on the allow list. With writes denied, plan mode can't write its own plan artifact under `~/.gemini` either.
 - A denied command ends the worker's turn with an empty answer. So in `-R`, grant up front everything the analysis needs, e.g. `-a python3` to run tests or probe behavior.
 - If the rtk command-rewriting hook is installed, it rewrites `python3 -m pytest` to `rtk pytest`, dropping the interpreter name. The wrapper automatically allows `pytest` whenever a `python*` command is allowed. `.venv/bin/python -m pytest` is not rewritten.
 
-- agy headless mode auto-denies any command without an allow rule, yet it still exits 0 with `"status": "SUCCESS"` and an empty response. The wrapper detects this through `denied_actions` and returns exit 11.
-- Allow rules are command-prefix rules like `command(pytest)`. A deny rule did **not** override a broader allow rule, so safety comes from keeping the allow list small, plus the sandbox and a clean git tree.
+- In **accept-edits** mode (what `agy-task.sh` uses), headless agy auto-denies any command without an allow rule, yet it still exits 0 with `"status": "SUCCESS"` and an empty response. The wrapper detects this through `denied_actions` and returns exit 11. In the default **Auto** mode, commands it judges safe (`hostname`, `mkdir`) run without an allow rule, so never delegate in Auto mode. In plan mode the worker writes a plan instead of running the command.
+- Allow rules are command-prefix rules like `command(pytest)`. On 1.5.16 a narrower deny rule **does** override a broader allow rule (`deny: command(echo secret)` beat `allow: command(echo)`); on 1.5.13 it did not. Still keep the allow list small: safety comes from that, plus the sandbox and a clean git tree.
+- A block by a deny rule does **not** appear in `denied_actions`. The tool call fails with a "deny rule" error and the worker carries on, usually explaining the block in its answer. So exit 11 only covers auto-denied commands; a write blocked by the `-R` deny rules shows up in the worker's text, and any write that got through is caught by the fingerprint.
 - If installed, the rtk hook rewrites `cmd ...` to `rtk cmd ...` before permissions are checked. The wrappers accept both forms for every allowed command (harmless without rtk).
 - agy resolves symlinks in its file-write permission checks. A workspace opened through a symlinked path (e.g. `~/Desktop` → `/mnt/data/...`) makes every write look out of workspace and get denied. The wrapper always `cd`s to the physical path (`pwd -P`).
 - **Interactive agy and herdr (verified 2026-11-26, agy 1.5.18, herdr manifest 2026.10.05.1):**
