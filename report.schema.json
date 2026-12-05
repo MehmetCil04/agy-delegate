@@ -1,0 +1,61 @@
+{
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "done",
+        "partial",
+        "blocked"
+      ],
+      "description": "done = every acceptance criterion met; partial = some work done but not all criteria met; blocked = could not proceed (missing permission, missing info, broken environment)."
+    },
+    "summary": {
+      "type": "string",
+      "description": "2-5 sentences: what was done."
+    },
+    "files_changed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Paths (relative to the working directory) of every file created, modified or deleted."
+    },
+    "verification": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "fail",
+        "not_run"
+      ],
+      "description": "Result of the verification command given in the task."
+    },
+    "verification_output": {
+      "type": "string",
+      "description": "The last ~20 lines of the verification command output, or why it was not run."
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "What stopped the work, e.g. a command that was denied. Empty if none."
+    },
+    "uncertainties": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Each assumption made where the task was ambiguous, and anything changed but not verified (edge cases not covered by tests, guessed behavior). Empty only if there are none."
+    }
+  },
+  "required": [
+    "status",
+    "summary",
+    "files_changed",
+    "verification",
+    "verification_output",
+    "blockers",
+    "uncertainties"
+  ]
+}

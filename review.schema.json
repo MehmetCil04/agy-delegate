@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "properties": {
+    "answer": {
+      "type": "string",
+      "description": "Direct answer to the question or overall verdict of the review, in a few sentences."
+    },
+    "findings": {
+      "type": "array",
+      "description": "Concrete issues or facts found. Empty if nothing significant.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": { "type": "string", "description": "Path relative to the working directory." },
+          "line": { "type": "integer", "description": "1-based line number, or 0 if not applicable." },
+          "severity": { "type": "string", "enum": ["high", "medium", "low", "info"] },
+          "issue": { "type": "string", "description": "What is wrong or noteworthy, in one or two sentences." },
+          "evidence": { "type": "string", "description": "Quoted code, command output, or the reasoning that shows it." }
+        },
+        "required": ["file", "line", "severity", "issue", "evidence"]
+      }
+    },
+    "confidence": {
+      "type": "string",
+      "enum": ["high", "medium", "low"],
+      "description": "How sure the reviewer is about the answer overall."
+    },
+    "open_questions": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Things that could not be determined without more information or permissions."
+    }
+  },
+  "required": ["answer", "findings", "confidence", "open_questions"]
+}
