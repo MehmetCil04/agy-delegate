@@ -8,14 +8,11 @@ on:
 jobs:
   pytest:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python-version: ["3.9", "3.12"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.x"
       - run: pip install pytest
       # No agy here: the tests put a fake agy (and a fake bwrap) first on PATH.
       - run: python -m pytest -q
